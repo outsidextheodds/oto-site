@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OTO Unit Calculator</title>
+<link rel="icon" href="logo.png">
+<meta name="description" content="Free unit calculator from Outside The Odds: turn your bankroll into a unit, size every play, and see your day's risk.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE work tool, calm and exact
+   IDEA a bet slip / ledger card from the OTO card: navy slip, gold rule, numbers set like a ticket
+   PICTURE the live unit value, huge, on a slip with the 0.5u-2u stake ladder under it
+   COLOUR OTO navy, white, gold accent; red only for over-exposure
+   TYPE Barlow Condensed (OTO headlines) + Inter
+   LAYOUT laptop: inputs left, slip right; phone: title, slip, inputs */
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#010a15;--ink:#f3f5fa;--mute:#9fb0cc;--line:rgba(201,162,39,.35);--panel:#04101f;--slip:#071a33;--gold:#e2c158;--gold2:#c9a227;--hi:rgba(226,193,88,.14);--warn:#ff7b7b}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:radial-gradient(1200px 600px at 15% -10%,rgba(201,162,39,.07),transparent 60%),var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1120px;margin:0 auto}
+h1,h2{font-family:"Barlow Condensed",Impact,sans-serif;font-weight:800;line-height:1.05;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(34px,5vw,50px)}
+.head{display:flex;align-items:center;gap:16px}
+.head img{width:clamp(56px,8vw,76px);height:auto;flex:none;border-radius:50%}
+.cta img{width:56px;height:56px;border-radius:50%;flex:none}
+.cta .who{display:flex;align-items:center;gap:14px}
+.slip .badge{position:absolute;top:16px;right:16px;width:44px;height:44px;border-radius:50%;opacity:.95}
+h2{font-size:28px;margin-bottom:10px}
+.lede{color:var(--mute);margin:8px 0 0;max-width:60ch}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(20px,3vw,40px);margin-top:24px;align-items:start}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0) 40%),var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:inset 0 1px 0 rgba(226,193,88,.12)}
+label{display:block;font-weight:600;font-size:14px;margin:0 0 6px}
+.field{margin-bottom:18px}
+.in{display:flex;align-items:center;border:1px solid rgba(201,162,39,.28);border-radius:10px;background:#010a15;height:48px;padding:0 12px}
+.in span{color:var(--mute);font-weight:600}
+.in input{border:0;background:transparent;color:var(--ink);font:600 18px Inter,sans-serif;width:100%;height:100%;outline:none;padding:0 6px}
+.in:focus-within{border-color:var(--gold)}
+.in input:focus,.in input:focus-visible{outline:none}
+input[type=range]{width:100%;accent-color:var(--gold);height:44px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.small{font-size:13px;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{background:linear-gradient(180deg,#f0d77e,#c9a227);color:#010a15;border-color:#c9a227}
+.slip{background:linear-gradient(135deg,#071a33,#010a15 70%);color:#fff;border:1px solid var(--gold2);border-radius:16px;padding:22px 22px 18px;position:relative;overflow:hidden;box-shadow:inset 0 1px 0 rgba(226,193,88,.25),0 10px 30px rgba(0,0,0,.35)}
+.slip:after{content:"";position:absolute;inset:-40% -60%;background:linear-gradient(115deg,transparent 42%,rgba(255,240,200,.07) 50%,transparent 58%);transform:translateX(-60%);animation:sheen 7s ease-in-out infinite;pointer-events:none}
+@keyframes sheen{0%,55%{transform:translateX(-60%)}100%{transform:translateX(60%)}}
+.slip:before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,#9a7a14,#e2c158 45%,#fff1c4 50%,#e2c158 55%,#9a7a14)}
+.slip .k{color:#b9c4d2;font-size:14px}
+.big{font-family:"Barlow Condensed",Impact,sans-serif;font-weight:800;font-size:clamp(64px,10vw,104px);line-height:1;color:#fff;white-space:nowrap}
+.big small{font-size:.38em;color:var(--gold);margin-left:6px}
+.ladder{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:18px;border-top:1px dashed #ffffff33;padding-top:16px}
+.ladder div{background:#ffffff0f;border-radius:10px;padding:10px 8px;text-align:center}
+.ladder b{display:block;font:800 26px "Barlow Condensed",sans-serif;white-space:nowrap}
+.ladder i{font-style:normal;font-size:13px;color:#b9c4d2}
+.note{font-size:13px;color:#b9c4d2;margin:14px 0 0}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-size:13px;color:var(--gold);font-weight:700}
+.plays{display:grid;gap:8px;margin:10px 0}
+.play{display:grid;grid-template-columns:minmax(0,1fr) 92px 44px;gap:8px;align-items:center}
+.play input,.play select{height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:500 16px Inter,sans-serif;padding:0 10px;width:100%}
+.x{height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--mute);font-size:20px;cursor:pointer}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer}
+.btn:hover,.chip:hover,.x:hover{border-color:var(--gold)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.meter{height:12px;border-radius:99px;background:var(--line);overflow:hidden;margin:8px 0 6px}
+.meter div{height:100%;background:var(--gold);transition:width .3s}
+.meter.hot div{background:var(--warn)}
+.tot{font:800 34px "Barlow Condensed",sans-serif;white-space:nowrap}
+.cta{background:linear-gradient(135deg,#071a33,#010a15);color:#fff;border-top:1px solid var(--line)}
+.cta .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px}
+.cta h2{color:#fff;margin:0}
+.cta p{margin:4px 0 0;color:#b9c4d2}
+.pill{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:999px;background:linear-gradient(180deg,#f0d77e,#c9a227);box-shadow:inset 0 1px 0 rgba(255,255,255,.45);color:#0b1b30;font-weight:700;text-decoration:none}
+footer{font-size:13px;color:var(--mute);text-align:center;padding:18px 16px 28px}
+@media(max-width:760px){.top,.grid2{grid-template-columns:minmax(0,1fr)}.top .slipcol{order:-1}.ladder{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.slip:after{animation:none;display:none}.meter div{transition:none}}
+</style>
+</head>
+<body>
+<section class="band"><div class="wrap">
+  <div class="head"><a href="../../" title="Back to outsidetheodds.com" style="display:flex;flex:none"><img src="logo.png" alt="Outside The Odds - home"></a><h1>OTO Unit Calculator</h1></div>
+  <p class="lede">Turn your bankroll into one unit, size every play in seconds, and see how much of your bankroll a day's card really puts in play.</p>
+  <div class="top">
+    <div class="card">
+      <div class="field">
+        <label for="bank">Your bankroll</label>
+        <div class="in"><span>$</span><input id="bank" inputmode="decimal" value="1000" autocomplete="off"></div>
+        <p class="small">Money set aside only for betting. Money you could lose without it touching bills.</p>
+      </div>
+      <div class="field">
+        <div class="row"><label for="pct">Unit size</label><b id="pctTxt">2%</b></div>
+        <input id="pct" type="range" min="0.5" max="5" step="0.5" value="2.5" aria-describedby="pctHelp">
+        <div class="chips" role="group" aria-label="Unit presets">
+          <button class="chip" data-p="1">1% more risk-averse</button><button class="chip" data-p="2">2% risk-averse</button><button class="chip" data-p="2.5">2.5% what OTO uses</button><button class="chip" data-p="3">3% aggressive</button><button class="chip" data-p="4">4% very aggressive</button>
+        </div>
+        <p class="small" id="pctHelp">OTO sizes 1 unit at 2.5% of the bankroll and resets it on the 1st of every month. Lower means smoother swings; higher means bigger swings both ways.</p>
+      </div>
+      <div class="field" style="margin:0">
+        <label for="odds">Price for a 1-unit play (American odds)</label>
+        <div class="in"><input id="odds" inputmode="numeric" value="-110" autocomplete="off"></div>
+      </div>
+    </div>
+    <div class="slipcol">
+      <div class="slip" aria-live="polite">
+        <img class="badge" src="logo.png" alt="">
+        <div class="k">1 unit =</div>
+        <div class="big" id="unit">$25</div>
+        <div class="k" id="winline">Risk $25 at -110 to win $22.73</div>
+        <div class="ladder" id="ladder"></div>
+        <p class="note">Units let you compare any record to any record, whatever the bankroll. Track units, not dollars.</p>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap grid2">
+  <div class="card">
+    <h2>Size today's card</h2>
+    <p class="small" style="margin:0">Add each play and its units. See the total risk before you bet anything.</p>
+    <div class="plays" id="plays"></div>
+    <div class="row"><button class="btn" id="add">+ Add a play</button><button class="btn" id="clear">Reset</button></div>
+    <div style="margin-top:16px">
+      <div class="row"><span>Total in play</span><span class="tot" id="tot">$0</span></div>
+      <div class="meter" id="meter"><div style="width:0"></div></div>
+      <div class="small" id="totPct">0% of bankroll</div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Reset once a month</h2>
+    <p class="small" style="margin:0 0 12px">Re-figure your unit on the 1st from what the bankroll is then. Winning months grow the unit, losing months shrink it automatically.</p>
+    <div class="field">
+      <label for="end">Bankroll on the 1st of next month</label>
+      <div class="in"><span>$</span><input id="end" inputmode="decimal" value="1150" autocomplete="off"></div>
+    </div>
+    <table>
+      <thead><tr><th></th><th>This month</th><th>Next month</th></tr></thead>
+      <tbody id="reset"></tbody>
+    </table>
+    <p class="small">Never raise your unit mid-month after a hot week, and never chase a bad one with bigger plays.</p>
+  </div>
+</div></section>
+
+<section class="band cta"><div class="wrap">
+  <div class="who"><img src="logo.png" alt=""><div><h2>Learn the process with us</h2><p>Bankroll, pricing and discipline, broken down in the free OTO Discord. Link in bio @outsidextheodds.</p></div></div>
+  <span class="pill">Join the free OTO Discord</span>
+</div></section>
+<footer>Outside The Odds · Education tool, not a recommendation to bet · 18+ (21+ where required) · Not financial advice · Gambling problem? Call 1-800-GAMBLER</footer>
+
+<script>
+{
+document.addEventListener('pointerdown', e => { const a = document.activeElement; if (a && a.tagName === 'INPUT' && !e.target.closest('.in')) a.blur(); });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && document.activeElement.tagName === 'INPUT') document.activeElement.blur(); });
+const $ = id => document.getElementById(id);
+const num = v => { const n = parseFloat(String(v).replace(/[^0-9.\-]/g, '')); return isFinite(n) ? n : 0; };
+const money = n => '$' + (Math.abs(n) >= 1000 ? Math.round(n).toLocaleString() : (Math.round(n * 100) / 100).toLocaleString(undefined, {minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2}));
+const toWin = (risk, a) => a >= 100 ? risk * a / 100 : a <= -100 ? risk * 100 / -a : 0;
+const store = {get(k, d){try{const v = localStorage.getItem('oto-units2-' + k); return v === null ? d : JSON.parse(v);}catch(e){return d;}},
+               set(k, v){try{localStorage.setItem('oto-units2-' + k, JSON.stringify(v));}catch(e){}}};
+let plays = store.get('plays', [{n: 'Play 1', u: 1}, {n: 'Play 2', u: 1}, {n: 'Play 3', u: 0.5}]);
+$('bank').value = store.get('bank', '1000'); $('pct').value = store.get('pct', 2.5); $('odds').value = store.get('odds', '-110'); $('end').value = store.get('end', '1150');
+function unit(){ return num($('bank').value) * num($('pct').value) / 100; }
+function renderPlays(){
+  $('plays').innerHTML = plays.map((p, i) => `<div class="play"><input aria-label="Play name" data-i="${i}" data-f="n" value="${String(p.n).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';')}"><select aria-label="Units" data-i="${i}" data-f="u">${[0.5,1,1.5,2,3].map(u => `<option value="${u}"${u == p.u ? ' selected' : ''}>${u}u</option>`).join('')}</select><button class="x" aria-label="Remove play" data-del="${i}">×</button></div>`).join('');
+}
+function draw(){
+  const b = num($('bank').value), p = num($('pct').value), u = unit(), a = num($('odds').value);
+  $('pctTxt').textContent = p + '%';
+  document.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', String(num(c.dataset.p) === p)));
+  $('unit').innerHTML = money(u) + '<small>' + p + '%</small>';
+  $('winline').textContent = Math.abs(a) >= 100 ? `Risk ${money(u)} at ${a > 0 ? '+' + a : a} to win ${money(toWin(u, a))}` : 'Enter odds like -110 or +150';
+  $('ladder').innerHTML = [0.5, 1, 1.5, 2].map(x => `<div><b>${money(u * x)}</b><i>${x}u</i></div>`).join('');
+  const t = plays.reduce((s, q) => s + num(q.u), 0) * u, share = b ? t / b * 100 : 0;
+  $('tot').textContent = money(t);
+  $('meter').firstElementChild.style.width = Math.min(100, share) + '%';
+  $('meter').classList.toggle('hot', share > 25);
+  $('totPct').textContent = `${share.toFixed(1)}% of bankroll · ${plays.reduce((s, q) => s + num(q.u), 0)} units` + (share > 25 ? ' · that is a heavy day, make sure you are comfortable with it' : '');
+  const e = num($('end').value), u2 = e * p / 100;
+  $('reset').innerHTML = [['Bankroll', money(b), money(e)], ['1 unit', money(u), money(u2)], ['0.5 unit', money(u / 2), money(u2 / 2)], ['Change', '', (u ? (u2 / u - 1) * 100 : 0).toFixed(1) + '%']]
+    .map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+  store.set('bank', $('bank').value); store.set('pct', p); store.set('odds', $('odds').value); store.set('end', $('end').value); store.set('plays', plays);
+}
+['bank', 'pct', 'odds', 'end'].forEach(id => $(id).addEventListener('input', draw));
+document.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => { $('pct').value = c.dataset.p; draw(); }));
+$('plays').addEventListener('input', ev => { const t = ev.target, i = +t.dataset.i; if (isNaN(i)) return; plays[i][t.dataset.f] = t.dataset.f === 'u' ? num(t.value) : t.value; draw(); });
+$('plays').addEventListener('click', ev => { const d = ev.target.dataset.del; if (d === undefined) return; plays.splice(+d, 1); renderPlays(); draw(); });
+$('add').addEventListener('click', () => { plays.push({n: 'Play ' + (plays.length + 1), u: 1}); renderPlays(); draw(); });
+$('clear').addEventListener('click', () => { plays = [{n: 'Play 1', u: 1}]; renderPlays(); draw(); });
+renderPlays(); draw();
+}
+</script>
+</body>
+</html>

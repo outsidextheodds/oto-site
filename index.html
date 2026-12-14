@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Outside The Odds</title>
+<meta name="description" content="Outside The Odds: a sports research room. One card, posted before the games, graded at the 10 AM consensus price, every result kept. Free Discord opens Jan 1.">
+<meta property="og:title" content="Outside The Odds">
+<meta property="og:description" content="Do the research. Find the edge. Keep the receipts.">
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE confident, plain, receipts over hype
+   IDEA the OTO card itself: a navy slip with a gold edge, timestamped, posted before the game
+   PICTURE a large example card slip in the hero (selection rows, "posted 10:12 AM · game 7:00 PM", graded-at line), clearly marked as an example
+   COLOUR record navy #010a15 / #071a33, gold #e2c158 / #c9a227, white
+   TYPE Barlow Condensed + Inter
+   LAYOUT laptop: words left, slip right in the hero, then full-width bands; phone: words, slip, sections stacked */
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#010a15;--bg2:#071a33;--panel:#04101f;--ink:#f3f5fa;--mute:#9fb0cc;--line:rgba(201,162,39,.35);--gold:#e2c158;--gold2:#c9a227}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+html,body{margin:0}
+body{background:radial-gradient(1400px 700px at 10% -10%,rgba(201,162,39,.08),transparent 60%),var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--gold)}
+.wrap{max-width:1160px;margin:0 auto;padding:0 max(5vw,16px)}
+h1,h2,h3{font-family:"Barlow Condensed",Impact,sans-serif;font-weight:800;line-height:1.05;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(46px,7vw,84px)}
+h2{font-size:clamp(32px,4vw,46px);margin-bottom:10px}
+h3{font-size:24px;margin-bottom:6px}
+p{margin:0 0 12px}
+.mute{color:var(--mute)}
+nav{position:sticky;top:0;z-index:5;background:rgba(1,10,21,.86);backdrop-filter:blur(8px);border-bottom:1px solid rgba(201,162,39,.18)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font:800 22px "Barlow Condensed",sans-serif;white-space:nowrap}
+.brand img{width:40px;height:40px;border-radius:50%}
+.links{display:flex;gap:18px;align-items:center}
+.links a{color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}
+.links a:hover{color:var(--gold)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:999px;font-weight:700;text-decoration:none;border:1px solid var(--gold2);color:var(--ink);white-space:nowrap}
+.btn.gold{background:linear-gradient(180deg,#f0d77e,#c9a227);color:#010a15;border-color:#c9a227;box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}
+.btn:hover{filter:brightness(1.08)}
+a:focus-visible,.btn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.hero{padding:clamp(36px,6vw,80px) 0 clamp(40px,6vw,72px)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(28px,4vw,56px);align-items:center}
+.tag{color:var(--gold);font-weight:700;margin-bottom:14px}
+.lead{font-size:clamp(17px,1.6vw,19px);color:#c9d4e6;max-width:52ch;margin:18px 0 26px}
+.ctas{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.count{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
+.count div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 12px;min-width:74px;text-align:center}
+.count b{display:block;font:800 30px "Barlow Condensed",sans-serif;color:var(--gold);line-height:1.1}
+.count span{font-size:12.5px;color:var(--mute)}
+.slip{background:linear-gradient(135deg,#071a33,#010a15 70%);border:1px solid var(--gold2);border-radius:18px;padding:22px;position:relative;overflow:hidden;box-shadow:inset 0 1px 0 rgba(226,193,88,.25),0 18px 50px rgba(0,0,0,.45)}
+.slip:before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,#9a7a14,#e2c158 45%,#fff1c4 50%,#e2c158 55%,#9a7a14)}
+.slip:after{content:"";position:absolute;inset:-40% -60%;background:linear-gradient(115deg,transparent 42%,rgba(255,240,200,.07) 50%,transparent 58%);transform:translateX(-60%);animation:sheen 7s ease-in-out infinite;pointer-events:none}
+@keyframes sheen{0%,55%{transform:translateX(-60%)}100%{transform:translateX(60%)}}
+.sh{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px dashed rgba(255,255,255,.2);padding-bottom:12px;margin-bottom:6px}
+.sh b{font:800 26px "Barlow Condensed",sans-serif}
+.sh img{width:42px;height:42px;border-radius:50%}
+.sel{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+.sel b{font-size:17px}
+.sel .u{font:800 20px "Barlow Condensed",sans-serif;color:var(--gold);white-space:nowrap}
+.sel small{color:var(--mute);font-size:13px;grid-column:1/-1}
+.stamp{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.stamp span{font-size:12.5px;border:1px solid var(--line);border-radius:999px;padding:4px 10px;color:#c9d4e6;white-space:nowrap}
+.ex{font-size:12.5px;color:var(--mute);margin:10px 2px 0}
+.band{padding:clamp(44px,6vw,84px) 0;border-top:1px solid rgba(201,162,39,.14)}
+.band.alt{background:linear-gradient(180deg,rgba(7,26,51,.55),rgba(1,10,21,0))}
+.intro{max-width:64ch;margin-bottom:26px}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;counter-reset:s}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0) 40%),var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:inset 0 1px 0 rgba(226,193,88,.12)}
+.steps .card:before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:36px;height:36px;border-radius:50%;border:1px solid var(--gold2);color:var(--gold);font:800 20px "Barlow Condensed",sans-serif;margin-bottom:12px}
+.card p{color:#c9d4e6;margin:0}
+.rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.rule{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.rule i{flex:none;width:24px;height:24px;border-radius:50%;background:linear-gradient(180deg,#f0d77e,#c9a227);display:grid;place-items:center;color:#010a15;font-style:normal;font-weight:800;font-size:14px;margin-top:2px}
+.rule p{margin:0;color:#c9d4e6}
+.rule b{color:var(--ink)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:center}
+.reveal{text-align:center;padding:28px}
+.reveal .big{font:800 clamp(56px,8vw,92px)/1 "Barlow Condensed",sans-serif;color:var(--gold)}
+.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.tool{display:block;text-decoration:none;color:var(--ink)}
+.tool:hover .card{border-color:var(--gold)}
+.tool .go{color:var(--gold);font-weight:700;margin-top:12px;display:inline-block}
+.tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.tier ul{margin:10px 0 0;padding-left:18px;color:#c9d4e6}
+.tier li{margin:4px 0}
+.tier .when{color:var(--gold);font-weight:700;font-size:14px}
+.tier.hi{border-color:var(--gold2);box-shadow:inset 0 1px 0 rgba(226,193,88,.3),0 10px 30px rgba(0,0,0,.3)}
+details{border-bottom:1px solid rgba(201,162,39,.2);padding:14px 0}
+summary{cursor:pointer;font-weight:700;font-size:17px;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary:after{content:"+";color:var(--gold);font-weight:800}
+details[open] summary:after{content:"–"}
+details p{color:#c9d4e6;margin:10px 0 0;max-width:72ch}
+.final{text-align:center}
+.final .ctas{justify-content:center}
+footer{border-top:1px solid rgba(201,162,39,.2);padding:28px 0 40px;color:var(--mute);font-size:13px}
+footer .wrap{display:grid;gap:10px}
+footer .row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:center}
+footer a{color:var(--mute)}
+@media(max-width:900px){.steps,.tiers{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.hero .wrap,.split,.rules,.tools{grid-template-columns:minmax(0,1fr)}.links a:not(.btn){display:none}.btn.navcta{min-height:40px;padding:0 14px;font-size:14px}}
+@media(max-width:520px){.steps,.tiers{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.slip:after{animation:none;display:none}html{scroll-behavior:auto}}
+</style>
+<meta property="og:image" content="https://outsidetheodds.com/logo.png">
+<meta property="og:image:alt" content="Outside The Odds logo">
+<meta property="og:url" content="https://outsidetheodds.com/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Outside The Odds">
+<meta name="twitter:description" content="Do the research. Find the edge. Keep the receipts.">
+<meta name="twitter:image" content="https://outsidetheodds.com/logo.png">
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="brand" href="#top"><img src="logo.png" alt="">Outside The Odds</a>
+  <div class="links"><a href="#how">How it works</a><a href="#record">The record</a><a href="#tools">Free tools</a><a href="#join">Join</a><a class="btn gold navcta" href="#join">Free Discord</a></div>
+</div></nav>
+
+<header class="hero" id="top"><div class="wrap">
+  <div>
+    <div class="tag">Sports research. One card. Every result kept.</div>
+    <h1>Do the research. Find the edge. Keep the receipts.</h1>
+    <p class="lead">Outside The Odds is a sports research room. On card days we post one card of selections that met the OTO Standard. Posted in the morning, before the games, graded at the 10 AM consensus price, and every result stays on the record. Wins and losses.</p>
+    <div class="ctas"><a class="btn gold" href="#join">Free Discord opens Jan 1</a><a class="btn" href="#how">How it works</a></div>
+    <div class="count" id="count" aria-label="Countdown to Jan 1"></div>
+  </div>
+  <div>
+    <div class="slip" role="img" aria-label="Example of what an OTO card looks like">
+      <div class="sh"><div><span class="mute">The OTO Card</span><br><b>Tuesday · 3 selections · 2.5 units</b></div><img src="logo.png" alt=""></div>
+      <div class="sel"><b>Example selection one</b><span class="u">1u</span><small>OTO price 52.4¢ (-110) · plays until 54.1¢ (-118) · game 7:00 PM ET</small></div>
+      <div class="sel"><b>Example selection two</b><span class="u">1u</span><small>OTO price 44.4¢ (+125) · plays until 46.5¢ (+115) · game 7:30 PM ET</small></div>
+      <div class="sel"><b>Example selection three</b><span class="u">0.5u</span><small>OTO price 51.2¢ (-105) · plays until 52.8¢ (-112) · game 9:00 PM ET</small></div>
+      <div class="stamp"><span>Posted 10:12 AM ET</span><span>Graded at the 10 AM consensus price</span><span>Result posted either way</span></div>
+    </div>
+    <p class="ex">Example layout only. Real cards, with real selections and reasons, go to members.</p>
+  </div>
+</div></header>
+
+<section class="band alt" id="how"><div class="wrap">
+  <div class="intro"><h2>How the card works</h2><p class="mute">No "locks," no forced plays, no deleted losses. Just a process, run the same way on every card.</p></div>
+  <div class="steps">
+    <div class="card"><h3>Research</h3><p>Hundreds of ideas tested with real data. Only what holds up makes the card.</p></div>
+    <div class="card"><h3>The morning card</h3><p>Selections go out in the morning, usually well before 11:30 AM ET, and always before the games start.</p></div>
+    <div class="card"><h3>Graded honestly</h3><p>Every selection is graded at the 10 AM consensus price, not at a number that's convenient later.</p></div>
+    <div class="card"><h3>Every receipt kept</h3><p>Wins and losses go on the record, usually by the next morning. No selection gets changed, hidden, or "forgotten."</p></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap split">
+  <div><h2>The OTO Standard</h2><p class="mute">The rules we hold ourselves to. If a selection can't meet them, it doesn't go out.</p></div>
+  <div class="rules" style="grid-column:1/-1">
+    <div class="rule"><i>✓</i><p><b>Posted before the game.</b> Timestamped. No after-the-fact picks.</p></div>
+    <div class="rule"><i>✓</i><p><b>Every result kept.</b> The record shows the losses too.</p></div>
+    <div class="rule"><i>✓</i><p><b>Units, not dollars.</b> So any record compares to any record.</p></div>
+    <div class="rule"><i>✓</i><p><b>A number, not just a team.</b> Every selection comes with the price it plays to.</p></div>
+    <div class="rule"><i>✓</i><p><b>No value, no play.</b> Some days the card is light. Some days there's nothing.</p></div>
+    <div class="rule"><i>✓</i><p><b>We don't sell books.</b> OTO endorses no sportsbook. Shop for your best number.</p></div>
+  </div>
+</div></section>
+
+<section class="band alt" id="record"><div class="wrap split">
+  <div>
+    <h2>The record goes public January 1</h2>
+    <p class="mute">Every official selection since we started posting, graded the same way, with the time each card went out. Open to anyone in the free Discord from day one.</p>
+  </div>
+  <div class="card reveal"><div class="big">Jan 1</div><p class="mute" style="margin-top:8px">Full record. Every selection. Wins and losses.</p></div>
+</div></section>
+
+<section class="band" id="tools"><div class="wrap">
+  <div class="intro"><h2>Free tools</h2><p class="mute">The same basics we use on every card. Free, no sign-up, and nothing you type leaves your phone.</p></div>
+  <div class="tools">
+    <a class="tool" href="tools/units/"><div class="card"><h3>OTO Unit Calculator</h3><p>Turn your bankroll into a unit, size every play, and see how much a day's card puts in play.</p><span class="go">Open the calculator →</span></div></a>
+    <a class="tool" href="tools/odds/"><div class="card"><h3>OTO Odds Converter</h3><p>American odds, implied probability, prediction-market cents and decimal, plus the OTO Price Board.</p><span class="go">Open the converter →</span></div></a>
+  </div>
+</div></section>
+
+<section class="band alt" id="join"><div class="wrap">
+  <div class="intro"><h2>How to join</h2><p class="mute">Start free. Join OTO Core when you're ready for the card.</p></div>
+  <div class="tiers">
+    <div class="card tier"><div class="when">Opens January 1 · Free</div><h3>The free OTO Discord</h3><ul><li>The full official record</li><li>Education: bankroll, pricing, discipline</li><li>Announcements and launch updates</li></ul></div>
+    <div class="card tier hi"><div class="when">Doors open January 14 · 7 PM ET</div><h3>OTO Core</h3><ul><li>The OTO card, posted in the morning</li><li>Reasons behind every selection</li><li>Member chats and the weekly recap</li><li>Price revealed when doors open</li></ul></div>
+    <div class="card tier"><div class="when">First 50 OTO Core members</div><h3>Founding 50</h3><ul><li>In from the very first card</li><li>Founding 50 badge and private chat</li><li>A real say in what OTO builds next</li><li>Launch price locked for as long as you stay</li></ul></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap split">
+  <div><h2>The Board</h2><p class="mute">Long-term stock research, run with the same rules: written reasons, posted moves, every result kept. It's in the works, and it opens once it has receipts of its own.</p></div>
+  <div class="card" style="text-align:center"><h3 style="color:var(--gold)">Sports: running live.</h3><h3>Stocks: loading…</h3></div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+  <h2>Questions</h2>
+  <details><summary>Is this another "lock of the day" service?</summary><p>No. There are no locks in sports betting. OTO posts selections that met a tested standard, gives the price each one plays to, and keeps every result public. Some days that's several plays, some days it's none.</p></details>
+  <details><summary>How are selections graded?</summary><p>At the 10 AM ET consensus price. Not at a better number someone found later, and never at Knox's own ticket.</p></details>
+  <details><summary>Where should I bet?</summary><p>Wherever is legal for you and gives the best number. OTO endorses no sportsbook, exchange or app. Every selection lists a "plays until" price: past that, skip it.</p></details>
+  <details><summary>What's a unit?</summary><p>A fixed slice of your bankroll, so results compare no matter how much someone bets. OTO sizes 1 unit at 2.5% of the bankroll and resets it on the 1st of every month. Try the free Unit Calculator to size yours.</p></details>
+  <details><summary>Will there be losing days?</summary><p>Yes. Every real record has them. The goal is to be ahead over a season, and the record will show both sides the whole way.</p></details>
+  <details><summary>Who runs OTO?</summary><p>Knox. A former paying member of picks groups who got tired of screenshots, deleted losses and win rates that couldn't be checked, and built the room he wanted to be in.</p></details>
+</div></section>
+
+<section class="band final"><div class="wrap">
+  <h2>Do the research. Find the edge. Keep the receipts.</h2>
+  <p class="mute">The free OTO Discord opens January 1. Follow @outsidextheodds on X and Instagram for the link.</p>
+  <div class="ctas"><a class="btn gold" href="#top">Count down to January 1</a></div>
+</div></section>
+
+<footer><div class="wrap">
+  <div class="row"><a class="brand" href="#top" style="font-size:18px"><img src="logo.png" alt="" style="width:32px;height:32px">Outside The Odds</a><span>@outsidextheodds on X and Instagram · <a href="privacy/">Privacy</a></span></div>
+  <p style="margin:0">For research, education and entertainment only. Not financial, investment or betting advice. Past results don't guarantee future results. OTO endorses no sportsbook. 18+ (21+ where required); betting must be legal where you live. Gambling problem? Call 1-800-GAMBLER.</p>
+</div></footer>
+
+<script>
+{
+const el = document.getElementById('count');
+const target = new Date('2027-01-01T00:00:00-05:00');
+function tick(){
+  const ms = target - new Date();
+  if (ms <= 0) { el.innerHTML = '<div><b>Live</b><span>The record is public</span></div>'; return; }
+  const d = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24, m = Math.floor(ms / 6e4) % 60;
+  el.innerHTML = [[d, 'days'], [h, 'hours'], [m, 'minutes']].map(x => `<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+}
+tick(); setInterval(tick, 30000);
+}
+</script>
+</body>
+</html>

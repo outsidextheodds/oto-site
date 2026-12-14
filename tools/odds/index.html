@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OTO Odds Converter</title>
+<link rel="icon" href="logo.png">
+<meta name="description" content="Free odds converter and price board from Outside The Odds: American odds, implied probability, prediction-market cents and decimal, plus the no-vig fair price.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE work tool, a pocket reference
+   IDEA the price board on an OTO card: one price, every way it can be written
+   PICTURE a navy price slip showing the break-even % huge with American / cents / decimal under it, and a probability bar
+   COLOUR OTO navy, white, gold accent
+   TYPE Barlow Condensed + Inter
+   LAYOUT laptop: four linked inputs left, slip right; phone: title, slip, inputs; price board full width below */
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#010a15;--ink:#f3f5fa;--mute:#9fb0cc;--line:rgba(201,162,39,.35);--panel:#04101f;--slip:#071a33;--gold:#e2c158;--gold2:#c9a227;--hi:rgba(226,193,88,.14);--warn:#ff7b7b}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:radial-gradient(1200px 600px at 15% -10%,rgba(201,162,39,.07),transparent 60%),var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1120px;margin:0 auto}
+h1,h2{font-family:"Barlow Condensed",Impact,sans-serif;font-weight:800;line-height:1.05;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(34px,5vw,50px)}
+.head{display:flex;align-items:center;gap:16px}
+.head img{width:clamp(56px,8vw,76px);height:auto;flex:none;border-radius:50%}
+.cta img{width:56px;height:56px;border-radius:50%;flex:none}
+.cta .who{display:flex;align-items:center;gap:14px}
+.slip .badge{position:absolute;top:16px;right:16px;width:44px;height:44px;border-radius:50%;opacity:.95}
+h2{font-size:28px;margin-bottom:8px}
+.lede{color:var(--mute);margin:8px 0 0;max-width:62ch}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(20px,3vw,40px);margin-top:24px;align-items:start}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0) 40%),var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:inset 0 1px 0 rgba(226,193,88,.12)}
+.ins{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+label{display:block;font-weight:600;font-size:14px;margin:0 0 6px}
+.in{display:flex;align-items:center;border:1px solid rgba(201,162,39,.28);border-radius:10px;background:#010a15;height:48px;padding:0 12px}
+.in span{color:var(--mute);font-weight:600}
+.in input{border:0;background:transparent;color:var(--ink);font:600 18px Inter,sans-serif;width:100%;height:100%;outline:none;padding:0 6px}
+.in:focus-within{border-color:var(--gold)}
+.in input:focus,.in input:focus-visible{outline:none}
+.small{font-size:13px;color:var(--mute)}
+.slip{background:linear-gradient(135deg,#071a33,#010a15 70%);color:#fff;border:1px solid var(--gold2);border-radius:16px;padding:22px 22px 18px;position:relative;overflow:hidden;box-shadow:inset 0 1px 0 rgba(226,193,88,.25),0 10px 30px rgba(0,0,0,.35)}
+.slip:after{content:"";position:absolute;inset:-40% -60%;background:linear-gradient(115deg,transparent 42%,rgba(255,240,200,.07) 50%,transparent 58%);transform:translateX(-60%);animation:sheen 7s ease-in-out infinite;pointer-events:none}
+@keyframes sheen{0%,55%{transform:translateX(-60%)}100%{transform:translateX(60%)}}
+.slip:before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,#9a7a14,#e2c158 45%,#fff1c4 50%,#e2c158 55%,#9a7a14)}
+.k{color:#b9c4d2;font-size:14px}
+.big{font:800 clamp(64px,10vw,104px)/1 "Barlow Condensed",Impact,sans-serif;white-space:nowrap}
+.bar{height:14px;border-radius:99px;background:#ffffff1f;overflow:hidden;margin:14px 0 4px}
+.bar div{height:100%;background:var(--gold);transition:width .3s}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px;border-top:1px dashed #ffffff33;padding-top:14px}
+.trio div{background:#ffffff0f;border-radius:10px;padding:10px 8px;text-align:center}
+.trio b{display:block;font:800 26px "Barlow Condensed",sans-serif;white-space:nowrap}
+.trio i{font-style:normal;font-size:13px;color:#b9c4d2}
+.note{font-size:13px;color:#b9c4d2;margin:14px 0 0}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(20px,3vw,40px);align-items:start}
+.vig{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+.vig div{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg)}
+.vig b{font:800 24px "Barlow Condensed",sans-serif;display:block;white-space:nowrap}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:8px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-size:13px;color:var(--gold);font-weight:700;position:sticky;top:0;background:var(--panel)}
+tr.hi td{background:var(--hi);font-weight:700}
+tbody tr{cursor:pointer}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer}
+.btn:hover{border-color:var(--gold)}
+button:focus-visible,input:focus-visible,tr:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.cta{background:linear-gradient(135deg,#071a33,#010a15);color:#fff;border-top:1px solid var(--line)}
+.cta .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px}
+.cta h2{color:#fff;margin:0}
+.cta p{margin:4px 0 0;color:#b9c4d2}
+.pill{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:999px;background:linear-gradient(180deg,#f0d77e,#c9a227);box-shadow:inset 0 1px 0 rgba(255,255,255,.45);color:#0b1b30;font-weight:700}
+footer{font-size:13px;color:var(--mute);text-align:center;padding:18px 16px 28px}
+@media(max-width:760px){.top,.grid2{grid-template-columns:minmax(0,1fr)}.top .slipcol{order:-1}}
+@media(max-width:420px){.ins{grid-template-columns:minmax(0,1fr)}.trio b{font-size:22px}}
+@media(prefers-reduced-motion:reduce){.slip:after{animation:none;display:none}.bar div{transition:none}}
+</style>
+</head>
+<body>
+<section class="band"><div class="wrap">
+  <div class="head"><a href="../../" title="Back to outsidetheodds.com" style="display:flex;flex:none"><img src="logo.png" alt="Outside The Odds - home"></a><h1>OTO Odds Converter</h1></div>
+  <p class="lede">One price, every way it's written. Type in any box and the rest update, including the win rate you need just to break even.</p>
+  <div class="top">
+    <div class="card">
+      <div class="ins">
+        <div><label for="am">American odds</label><div class="in"><input id="am" inputmode="numeric" value="-110" autocomplete="off"></div></div>
+        <div><label for="pc">Implied probability</label><div class="in"><input id="pc" inputmode="decimal" autocomplete="off"><span>%</span></div></div>
+        <div><label for="ct">Prediction-market price</label><div class="in"><input id="ct" inputmode="decimal" autocomplete="off"><span>¢</span></div></div>
+        <div><label for="fee">Fee per contract</label><div class="in"><input id="fee" inputmode="decimal" value="2" autocomplete="off"><span>¢</span></div></div>
+        <div><label for="dc">Decimal odds</label><div class="in"><input id="dc" inputmode="decimal" autocomplete="off"></div></div>
+      </div>
+      <p class="small">Prediction markets show a price before the fee. What you really pay is price plus fee (often about 2¢ near 50¢), so the all-in number is the one to compare with sportsbook odds.</p>
+    </div>
+    <div class="slipcol">
+      <div class="slip" aria-live="polite">
+        <img class="badge" src="logo.png" alt="">
+        <div class="k">You need to win</div>
+        <div class="big" id="be">52.4%</div>
+        <div class="k">of these bets just to break even</div>
+        <div class="bar"><div id="bar" style="width:52.4%"></div></div>
+        <div class="trio">
+          <div><b id="tAm">-110</b><i>American</i></div>
+          <div><b id="tCt">52¢</b><i>all-in cents</i></div>
+          <div><b id="tDc">1.91</b><i>Decimal</i></div>
+        </div>
+        <p class="note" id="pay">$100 risked wins $90.91.</p>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap grid2">
+  <div class="card">
+    <h2>Strip out the juice</h2>
+    <p class="small" style="margin:0 0 12px">Enter both sides of a market. The difference from 100% is the book's cut. What's left is the fair price.</p>
+    <div class="ins">
+      <div><label for="sa">Side A</label><div class="in"><input id="sa" inputmode="numeric" value="-115" autocomplete="off"></div></div>
+      <div><label for="sb">Side B</label><div class="in"><input id="sb" inputmode="numeric" value="-105" autocomplete="off"></div></div>
+    </div>
+    <div class="vig" id="vig"></div>
+  </div>
+  <div class="card">
+    <div class="row"><h2>OTO Price Board</h2><button class="btn" id="copy">Copy table</button></div>
+    <p class="small" style="margin:0 0 8px">Tap a row to load it above. Highlighted row = closest to your price.</p>
+    <div class="scroll" style="max-height:440px;overflow-y:auto">
+      <table><thead><tr><th>American</th><th>Break-even</th><th>All-in ¢</th><th>Decimal</th><th>$100 wins</th></tr></thead><tbody id="sheet"></tbody></table>
+    </div>
+  </div>
+</div></section>
+
+<section class="band cta"><div class="wrap">
+  <div class="who"><img src="logo.png" alt=""><div><h2>Know your number before you bet</h2><p>Pricing, bankroll and discipline, broken down in the free OTO Discord. Link in bio @outsidextheodds.</p></div></div>
+  <span class="pill">Join the free OTO Discord</span>
+</div></section>
+<footer>Outside The Odds · Education tool, not a recommendation to bet · 18+ (21+ where required) · Not financial advice · Gambling problem? Call 1-800-GAMBLER</footer>
+
+<script>
+{
+document.addEventListener('pointerdown', e => { const a = document.activeElement; if (a && a.tagName === 'INPUT' && !e.target.closest('.in')) a.blur(); });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && document.activeElement.tagName === 'INPUT') document.activeElement.blur(); });
+const $ = id => document.getElementById(id);
+const num = v => { const n = parseFloat(String(v).replace(/[^0-9.\-]/g, '')); return isFinite(n) ? n : NaN; };
+const fromAm = a => a >= 100 ? 100 / (a + 100) : a <= -100 ? -a / (-a + 100) : NaN;
+const toAm = p => p <= 0 || p >= 1 ? NaN : p >= 0.5 ? -100 * p / (1 - p) : 100 * (1 - p) / p;
+const amTxt = a => isNaN(a) ? '—' : (a > 0 ? '+' : '') + Math.round(a);
+const r2 = n => (Math.round(n * 100) / 100).toFixed(2);
+let p = fromAm(-110);
+function fee(){ const f = num($('fee').value); return isNaN(f) ? 0 : f; }
+function show(skip){
+  if (!(p > 0 && p < 1)) return;
+  const a = toAm(p), allIn = p * 100, before = allIn - fee();
+  if (skip !== 'am') $('am').value = amTxt(a);
+  if (skip !== 'pc') $('pc').value = (p * 100).toFixed(1);
+  if (skip !== 'ct') $('ct').value = before.toFixed(1);
+  if (skip !== 'dc') $('dc').value = r2(1 / p);
+  $('be').textContent = (p * 100).toFixed(1) + '%';
+  $('bar').style.width = (p * 100) + '%';
+  $('tAm').textContent = amTxt(a); $('tCt').textContent = allIn.toFixed(1).replace(/\.0$/, '') + '¢'; $('tDc').textContent = r2(1 / p);
+  $('pay').textContent = `$100 risked wins $${(100 / p - 100).toFixed(2)} · before-fee market price ≈ ${before.toFixed(1)}¢`;
+  let best = -1, bd = 9;
+  ROWS.forEach((x, i) => { const d = Math.abs(fromAm(x) - p); if (d < bd) { bd = d; best = i; } });
+  document.querySelectorAll('#sheet tr').forEach((tr, i) => tr.classList.toggle('hi', i === best));
+  try { localStorage.setItem('oto-odds-p', String(p)); localStorage.setItem('oto-odds-fee', $('fee').value); } catch (e) {}
+}
+$('am').addEventListener('input', () => { const v = fromAm(num($('am').value)); if (v) { p = v; show('am'); } });
+$('pc').addEventListener('input', () => { const v = num($('pc').value) / 100; if (v > 0 && v < 1) { p = v; show('pc'); } });
+$('ct').addEventListener('input', () => { const v = (num($('ct').value) + fee()) / 100; if (v > 0 && v < 1) { p = v; show('ct'); } });
+$('dc').addEventListener('input', () => { const v = num($('dc').value); if (v > 1) { p = 1 / v; show('dc'); } });
+$('fee').addEventListener('input', () => show());
+function vig(){
+  const a = fromAm(num($('sa').value)), b = fromAm(num($('sb').value));
+  if (!(a > 0 && b > 0)) { $('vig').innerHTML = '<div class="small">Enter both prices, like -115 and -105.</div>'; return; }
+  const t = a + b, fa = a / t, fb = b / t;
+  $('vig').innerHTML = [['Book cut', ((t - 1) * 100).toFixed(1) + '%'], ['Total implied', (t * 100).toFixed(1) + '%'],
+    ['Side A fair', (fa * 100).toFixed(1) + '% · ' + amTxt(toAm(fa))], ['Side B fair', (fb * 100).toFixed(1) + '% · ' + amTxt(toAm(fb))]]
+    .map(x => `<div><span class="small">${x[0]}</span><b>${x[1]}</b></div>`).join('');
+}
+['sa', 'sb'].forEach(id => $(id).addEventListener('input', vig));
+const ROWS = [-500, -400, -300, -250, -225, -200, -190, -180, -175, -170, -160, -150, -145, -140, -135, -130, -125, -120, -115, -110, -108, -105, -102, 100, 102, 105, 110, 115, 120, 125, 130, 140, 150, 160, 175, 200, 225, 250, 300, 400, 500];
+$('sheet').innerHTML = ROWS.map(x => { const q = fromAm(x); return `<tr tabindex="0" data-a="${x}"><td>${amTxt(x)}</td><td>${(q * 100).toFixed(1)}%</td><td>${(q * 100).toFixed(1)}¢</td><td>${r2(1 / q)}</td><td>$${(100 / q - 100).toFixed(2)}</td></tr>`; }).join('');
+const pick = tr => { if (!tr) return; p = fromAm(+tr.dataset.a); show(); window.scrollTo({top: 0, behavior: 'smooth'}); };
+$('sheet').addEventListener('click', e => pick(e.target.closest('tr')));
+$('sheet').addEventListener('keydown', e => { if (e.key === 'Enter') pick(e.target.closest('tr')); });
+$('copy').addEventListener('click', async () => {
+  const txt = ['American\tBreak-even\tAll-in cents\tDecimal\t$100 wins'].concat(ROWS.map(x => { const q = fromAm(x); return `${amTxt(x)}\t${(q * 100).toFixed(1)}%\t${(q * 100).toFixed(1)}\t${r2(1 / q)}\t${(100 / q - 100).toFixed(2)}`; })).join('\n');
+  try { await navigator.clipboard.writeText(txt); $('copy').textContent = 'Copied'; } catch (e) { $('copy').textContent = 'Copy blocked'; }
+  setTimeout(() => { $('copy').textContent = 'Copy table'; }, 1600);
+});
+try { const sp = parseFloat(localStorage.getItem('oto-odds-p')); if (sp > 0 && sp < 1) p = sp; const sf = localStorage.getItem('oto-odds-fee'); if (sf !== null) $('fee').value = sf; } catch (e) {}
+show(); vig();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OTO Half-Point Calculator</title>
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=3"><link rel="shortcut icon" href="/favicon.ico?v=3"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
+<meta name="description" content="Free half-point calculator from Outside The Odds: how often a game lands on a number, and what half a point is worth in price for spreads and totals.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE work tool, a pocket reference
+   IDEA the price board on an OTO card: one price, every way it can be written
+   PICTURE a navy price slip showing the break-even % huge with American / cents / decimal under it, and a probability bar
+   COLOUR OTO navy, white, gold accent
+   TYPE Barlow Condensed + Inter
+   LAYOUT laptop: four linked inputs left, slip right; phone: title, slip, inputs; price board full width below */
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#010a15;--ink:#f3f5fa;--mute:#9fb0cc;--line:rgba(201,162,39,.35);--panel:#04101f;--slip:#071a33;--gold:#e2c158;--gold2:#c9a227;--hi:rgba(226,193,88,.14);--warn:#ff7b7b}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:radial-gradient(1200px 600px at 15% -10%,rgba(201,162,39,.07),transparent 60%),var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1120px;margin:0 auto}
+h1,h2{font-family:"Barlow Condensed",Impact,sans-serif;font-weight:800;line-height:1.05;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(34px,5vw,50px)}
+.head{display:flex;align-items:center;gap:16px}
+.head img{width:clamp(56px,8vw,76px);height:auto;flex:none;border-radius:50%}
+.cta img{width:56px;height:56px;border-radius:50%;flex:none}
+.cta .who{display:flex;align-items:center;gap:14px}
+.slip .badge{position:absolute;top:16px;right:16px;width:44px;height:44px;border-radius:50%;opacity:.95}
+h2{font-size:28px;margin-bottom:8px}
+.lede{color:var(--mute);margin:8px 0 0;max-width:62ch}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(20px,3vw,40px);margin-top:24px;align-items:start}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0) 40%),var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:inset 0 1px 0 rgba(226,193,88,.12)}
+.ins{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+label{display:block;font-weight:600;font-size:14px;margin:0 0 6px}
+.in{display:flex;align-items:center;border:1px solid rgba(201,162,39,.28);border-radius:10px;background:#010a15;height:48px;padding:0 12px}
+.in span{color:var(--mute);font-weight:600}
+.in input{border:0;background:transparent;color:var(--ink);font:600 18px Inter,sans-serif;width:100%;height:100%;outline:none;padding:0 6px}
+.in:focus-within{border-color:var(--gold)}
+.in input:focus,.in input:focus-visible{outline:none}
+.small{font-size:13px;color:var(--mute)}
+.slip{background:linear-gradient(135deg,#071a33,#010a15 70%);color:#fff;border:1px solid var(--gold2);border-radius:16px;padding:22px 22px 18px;position:relative;overflow:hidden;box-shadow:inset 0 1px 0 rgba(226,193,88,.25),0 10px 30px rgba(0,0,0,.35)}
+.slip:after{content:"";position:absolute;inset:-40% -60%;background:linear-gradient(115deg,transparent 42%,rgba(255,240,200,.07) 50%,transparent 58%);transform:translateX(-60%);animation:sheen 7s ease-in-out infinite;pointer-events:none}
+@keyframes sheen{0%,55%{transform:translateX(-60%)}100%{transform:translateX(60%)}}
+.slip:before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,#9a7a14,#e2c158 45%,#fff1c4 50%,#e2c158 55%,#9a7a14)}
+.k{color:#b9c4d2;font-size:14px}
+.big{font:800 clamp(64px,10vw,104px)/1 "Barlow Condensed",Impact,sans-serif;white-space:nowrap}
+.bar{height:14px;border-radius:99px;background:#ffffff1f;overflow:hidden;margin:14px 0 4px}
+.bar div{height:100%;background:var(--gold);transition:width .3s}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px;border-top:1px dashed #ffffff33;padding-top:14px}
+.trio div{background:#ffffff0f;border-radius:10px;padding:10px 8px;text-align:center}
+.trio b{display:block;font:800 26px "Barlow Condensed",sans-serif;white-space:nowrap}
+.trio i{font-style:normal;font-size:13px;color:#b9c4d2}
+.note{font-size:13px;color:#b9c4d2;margin:14px 0 0}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(20px,3vw,40px);align-items:start}
+.vig{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+.vig div{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg)}
+.vig b{font:800 24px "Barlow Condensed",sans-serif;display:block;white-space:nowrap}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:8px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-size:13px;color:var(--gold);font-weight:700;position:sticky;top:0;background:var(--panel)}
+tr.hi td{background:var(--hi);font-weight:700}
+tbody tr{cursor:pointer}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer}
+.btn:hover{border-color:var(--gold)}
+button:focus-visible,input:focus-visible,tr:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.cta{background:linear-gradient(135deg,#071a33,#010a15);color:#fff;border-top:1px solid var(--line)}
+.cta .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px}
+.cta h2{color:#fff;margin:0}
+.cta p{margin:4px 0 0;color:#b9c4d2}
+.pill{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:999px;background:linear-gradient(180deg,#f0d77e,#c9a227);box-shadow:inset 0 1px 0 rgba(255,255,255,.45);color:#0b1b30;font-weight:700}
+footer{font-size:13px;color:var(--mute);text-align:center;padding:18px 16px 28px}
+@media(max-width:760px){.top,.grid2{grid-template-columns:minmax(0,1fr)}.top .slipcol{order:-1}}
+@media(max-width:420px){.ins{grid-template-columns:minmax(0,1fr)}.trio b{font-size:22px}}
+@media(prefers-reduced-motion:reduce){.slip:after{animation:none;display:none}.bar div{transition:none}}
+</style>
+</head>
+<body>
+<section class="band"><div class="wrap">
+  <div class="head"><a href="../../" title="Back to outsidetheodds.com" style="display:flex;flex:none"><img src="logo.png" alt="Outside The Odds - home"></a><h1>OTO Half-Point Calculator</h1></div>
+  <p class="lede">Half a point can be worth a lot or almost nothing. It depends on how often games land right on that number. Enter your line and price to see what the half point either side is worth.</p>
+  <div class="top">
+    <div class="card">
+      <div class="ins">
+        <div><label for="lg">Sport</label><div class="in"><select id="lg" style="border:0;background:transparent;color:var(--ink);font:600 18px Inter,sans-serif;width:100%;height:100%;outline:none">
+          <option value="NFL">NFL</option><option value="NCAAF">College football</option><option value="NBA">NBA</option><option value="NCAAB">College basketball</option></select></div></div>
+        <div><label for="mk">Bet</label><div class="in"><select id="mk" style="border:0;background:transparent;color:var(--ink);font:600 18px Inter,sans-serif;width:100%;height:100%;outline:none">
+          <option value="spread">Spread</option><option value="over">Total - Over</option><option value="under">Total - Under</option></select></div></div>
+        <div><label for="ln">Your line</label><div class="in"><input id="ln" inputmode="decimal" value="-3" autocomplete="off"></div></div>
+        <div><label for="pr">Your price (American)</label><div class="in"><input id="pr" inputmode="numeric" value="-110" autocomplete="off"></div></div>
+      </div>
+      <p class="small">Spread: type the line for your side (-3 for the favorite, +7 for the dog). Totals: type the total. Based on how often finals landed on each number in past seasons.</p>
+    </div>
+    <div class="slipcol">
+      <div class="slip" aria-live="polite">
+        <img class="badge" src="logo.png" alt="">
+        <div class="k" id="kWhat">Games land right on 3</div>
+        <div class="big" id="land">9.3%</div>
+        <div class="k">of the time</div>
+        <div class="bar"><div id="bar" style="width:20%"></div></div>
+        <div class="trio" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+          <div><b id="bLine">-2.5</b><i id="bTxt">better half point: worth up to</i><b id="bPrice" style="font-size:22px;color:var(--gold)">-140</b></div>
+          <div><b id="wLine">-3.5</b><i id="wTxt">worse half point: need at least</i><b id="wPrice" style="font-size:22px;color:var(--gold)">+105</b></div>
+        </div>
+        <p class="note" id="note"></p>
+      </div>
+    </div>
+  </div>
+</div></section>
+<section class="band cta"><div class="wrap">
+  <div class="who"><img src="logo.png" alt=""><div><h2>Shop for the best number</h2><p>Line shopping, key numbers and pricing, broken down in the free OTO Discord. Link in bio @outsidextheodds.</p></div></div>
+  <span class="pill">Join the free OTO Discord</span>
+</div></section>
+<footer>Outside The Odds · Education tool, not a recommendation to bet · Equal-value prices assume your price is fair · 18+ (21+ where required) · Not financial advice · Gambling problem? Call 1-800-GAMBLER</footer>
+<script>
+const T={"NFL": {"spread": {"1": 0.0189, "2": 0.0281, "3": 0.0931, "4": 0.0305, "5": 0.0291, "6": 0.0431, "7": 0.0639, "8": 0.0307, "9": 0.0064, "10": 0.0312, "11": 0.0111, "12": 0.0163, "13": 0.0432, "14": 0.0405, "15": 0.0111, "16": 0.0179, "17": 0.0253, "18": 0.0172, "19": 0.0078, "20": 0.0164, "21": 0.0207, "22": 0.0091, "23": 0.0101, "24": 0.0162, "25": 0.0093, "26": 0.0068, "27": 0.0066, "28": 0.0116, "29": 0.0048, "30": 0.0033, "31": 0.0073, "32": 0.0045, "33": 0.0023, "34": 0.0048, "35": 0.0063, "36": 0.0003, "37": 0.0023, "38": 0.0038, "39": 0.0005, "40": 0.002}, "total": {"37": 0.0324, "38": 0.0095, "39": 0.0217, "40": 0.0358, "41": 0.0333, "42": 0.021, "43": 0.0332, "44": 0.03, "45": 0.0223, "46": 0.0258, "47": 0.0339, "48": 0.0227, "49": 0.0312, "50": 0.0223, "51": 0.0538, "52": 0.0217, "53": 0.031, "54": 0.0378, "55": 0.0536}, "games": 3960}, "NCAAF": {"spread": {"1": 0.0289, "2": 0.0264, "3": 0.0756, "4": 0.0246, "5": 0.0224, "6": 0.0179, "7": 0.0666, "8": 0.0213, "9": 0.0093, "10": 0.0397, "11": 0.0223, "12": 0.0161, "13": 0.0178, "14": 0.038, "15": 0.0103, "16": 0.0172, "17": 0.0407, "18": 0.0256, "19": 0.0182, "20": 0.0151, "21": 0.0506, "22": 0.0164, "23": 0.0126, "24": 0.0326, "25": 0.034, "26": 0.0101, "27": 0.0143, "28": 0.0551, "29": 0.0212, "30": 0.0054, "31": 0.0528, "32": 0.0314, "33": 0.0036, "34": 0.0455, "35": 0.0498, "36": 0.0, "37": 0.0197, "38": 0.0691, "39": 0.0241, "40": 0.0032}, "total": {"38": 0.0339, "39": 0.0209, "40": 0.0242, "41": 0.0413, "42": 0.017, "43": 0.0159, "44": 0.0299, "45": 0.028, "46": 0.0112, "47": 0.0229, "48": 0.034, "49": 0.0248, "50": 0.0108, "51": 0.0342, "52": 0.0289, "53": 0.0167, "54": 0.0209, "55": 0.0413, "56": 0.0181, "57": 0.0212, "58": 0.0209, "59": 0.0366, "60": 0.0082, "61": 0.0276, "62": 0.0274, "63": 0.0255, "64": 0.0148, "65": 0.0245, "66": 0.0288, "67": 0.0125, "68": 0.0159, "69": 0.0273, "70": 0.0202, "71": 0.0107, "72": 0.0183, "73": 0.0316}, "games": 13468}, "NBA": {"spread": {"1": 0.0246, "2": 0.0309, "3": 0.0396, "4": 0.0329, "5": 0.0382, "6": 0.0402, "7": 0.0479, "8": 0.04, "9": 0.0353, "10": 0.0377, "11": 0.03, "12": 0.0383, "13": 0.0361, "14": 0.0418, "15": 0.0356, "16": 0.0521, "17": 0.0279, "18": 0.0172, "19": 0.0149, "20": 0.015, "21": 0.0142, "22": 0.0121, "23": 0.0107, "24": 0.0092, "25": 0.0096, "26": 0.0073, "27": 0.0083, "28": 0.0061, "29": 0.0062, "30": 0.0063, "31": 0.004, "32": 0.0046, "33": 0.0031, "34": 0.0025, "35": 0.0025, "36": 0.0023, "37": 0.0019, "38": 0.0016, "39": 0.0023, "40": 0.0009}, "total": {"180": 0.0238, "181": 0.0394, "182": 0.0244, "183": 0.0144, "184": 0.0293, "185": 0.0168, "186": 0.0166, "187": 0.026, "188": 0.0301, "189": 0.0274, "190": 0.0175, "191": 0.0294, "192": 0.027, "193": 0.0277, "194": 0.0128, "195": 0.0306, "196": 0.0261, "197": 0.0292, "198": 0.0375, "199": 0.0214, "200": 0.0259, "201": 0.0203, "202": 0.0256, "203": 0.0183, "204": 0.026, "205": 0.0243, "206": 0.022, "207": 0.0223, "208": 0.0246, "209": 0.0255, "210": 0.016, "211": 0.022, "212": 0.0335, "213": 0.0153, "214": 0.0245, "215": 0.0277, "216": 0.0254, "217": 0.0315, "218": 0.0208, "219": 0.0287, "220": 0.031, "221": 0.0229, "222": 0.022, "223": 0.0225, "224": 0.0387, "225": 0.0149, "226": 0.0221, "227": 0.0235, "228": 0.0204, "229": 0.0134, "230": 0.0182, "231": 0.0211, "232": 0.0294, "233": 0.0054, "234": 0.0087, "235": 0.023, "236": 0.0229, "237": 0.0513}, "games": 12851}, "NCAAB": {"spread": {"1": 0.0317, "2": 0.0349, "3": 0.0408, "4": 0.0313, "5": 0.0558, "6": 0.0339, "7": 0.0445, "8": 0.0366, "9": 0.0375, "10": 0.0432, "11": 0.0247, "12": 0.0334, "13": 0.043, "14": 0.0302, "15": 0.034, "16": 0.0573, "17": 0.0279, "18": 0.0258, "19": 0.0491, "20": 0.0133, "21": 0.0177, "22": 0.0135, "23": 0.013, "24": 0.0118, "25": 0.0103, "26": 0.0099, "27": 0.0065, "28": 0.0069, "29": 0.0065, "30": 0.0059, "31": 0.0038, "32": 0.0048, "33": 0.0042, "34": 0.0032, "35": 0.0029, "36": 0.0029, "37": 0.0025, "38": 0.0019, "39": 0.0011, "40": 0.0029}, "total": {"132": 0.0341, "133": 0.0446, "134": 0.0187, "135": 0.0311, "136": 0.0209, "137": 0.0395, "138": 0.0139, "139": 0.0195, "140": 0.0223, "141": 0.0286, "142": 0.0324, "143": 0.0234, "144": 0.0274, "145": 0.0306, "146": 0.0247, "147": 0.0194, "148": 0.0144, "149": 0.0217, "150": 0.0185, "151": 0.0285, "152": 0.0157, "153": 0.0321, "154": 0.0228, "155": 0.0091, "156": 0.0121, "157": 0.0292, "158": 0.0221, "159": 0.0319, "160": 0.0173, "161": 0.0269, "162": 0.0198, "163": 0.0341, "164": 0.0178, "165": 0.0217}, "games": 4751}};
+const $=id=>document.getElementById(id);
+const prof=a=>a>0?a/100:100/(-a);
+const toAm=b=>{if(!(b>0)||!isFinite(b))return null;return b>=1?Math.round(b*100):-Math.round(100/b)};
+const fa=a=>a==null?"n/a":(a>0?"+"+a:""+a);
+const fl=(x,mk)=>mk==="spread"?(x>0?"+"+x:(x===0?"PK":""+x)):(mk==="over"?"Over ":"Under ")+x;
+function calc(){
+  const lg=$("lg").value, mk=$("mk").value, kind=mk==="spread"?"spread":"total";
+  let L=parseFloat($("ln").value), a=parseInt($("pr").value,10);
+  if(!isFinite(L)||!isFinite(a)||Math.abs(a)<100){$("note").textContent="Enter a line and an American price (like -110 or +120).";return}
+  const tab=(T[lg]||{})[kind]||{}, b=prof(a);
+  const up=(mk==="spread"||mk==="under")?0.5:-0.5;
+  const better=L+up, worse=L-up, whole=Number.isInteger(L);
+  const kb=Math.abs(whole?L:better), kw=Math.abs(whole?L:worse);
+  const pb=tab[String(Math.round(kb))]||0, pw=tab[String(Math.round(kw))]||0;
+  let bb,bw,show,k;
+  if(whole){const u=pb,w=(1-u)/(1+b);bb=(1-(w+u))/(w+u);bw=(1-w)/w;show=u;k=Math.round(kb)}
+  else{const w=1/(1+b);bb=(1-w-pb)/w;bw=w>pw?(1-w)/(w-pw):null;show=Math.max(pb,pw);k=Math.round(pb>=pw?kb:kw)}
+  $("kWhat").textContent="Games land right on "+k; $("land").textContent=(show*100).toFixed(1)+"%";
+  $("bar").style.width=Math.min(100,show*100*5)+"%";
+  $("bLine").textContent=fl(better,mk); $("wLine").textContent=fl(worse,mk);
+  $("bPrice").textContent=fa(toAm(bb)); $("wPrice").textContent=fa(toAm(bw));
+  $("note").textContent=(whole?"Your number can push. ":"")+"If "+fl(L,mk)+" at "+fa(a)+" is a fair bet, "+fl(better,mk)+" is worth the same up to "+fa(toAm(bb))+", and "+fl(worse,mk)+" needs "+fa(toAm(bw))+" or better to be worth it.";
+}
+["lg","mk","ln","pr"].forEach(id=>$(id).addEventListener("input",calc));calc();
+</script>
+</body>
+</html>

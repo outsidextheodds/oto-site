@@ -131,6 +131,11 @@ function calc(){
   const up=(mk==="spread"||mk==="under")?0.5:-0.5;
   const better=L+up, worse=L-up, whole=Number.isInteger(L);
   const kb=Math.abs(whole?L:better), kw=Math.abs(whole?L:worse);
+  const ks=Object.keys(tab).map(Number), lo=Math.min(...ks), hi=Math.max(...ks);
+  if(!(String(Math.round(kb)) in tab)&&!(String(Math.round(kw)) in tab)){
+    $("land").textContent="--";$("bar").style.width="0%";$("bPrice").textContent="--";$("wPrice").textContent="--";
+    $("kWhat").textContent="No data for that number";
+    $("note").textContent="We have landing rates for "+lg+" "+(kind==="spread"?"spreads":"totals")+" from "+lo+" to "+hi+". Check the line, or pick the right sport.";return}
   const pb=tab[String(Math.round(kb))]||0, pw=tab[String(Math.round(kw))]||0;
   let bb,bw,show,k;
   if(whole){const u=pb,w=(1-u)/(1+b);bb=(1-(w+u))/(w+u);bw=(1-w)/w;show=u;k=Math.round(kb)}
@@ -139,7 +144,8 @@ function calc(){
   $("bar").style.width=Math.min(100,show*100*5)+"%";
   $("bLine").textContent=fl(better,mk); $("wLine").textContent=fl(worse,mk);
   $("bPrice").textContent=fa(toAm(bb)); $("wPrice").textContent=fa(toAm(bw));
-  $("note").textContent=(whole?"Your number can push. ":"")+"If "+fl(L,mk)+" at "+fa(a)+" is a fair bet, "+fl(better,mk)+" is worth the same up to "+fa(toAm(bb))+", and "+fl(worse,mk)+" needs "+fa(toAm(bw))+" or better to be worth it.";
+  const flat=kind==="total"?" Totals have no big key numbers, so a half point there is usually worth only a few cents.":"";
+  $("note").textContent=(whole?"Your number can push. ":"")+"If "+fl(L,mk)+" at "+fa(a)+" is a fair bet, "+fl(better,mk)+" is worth the same up to "+fa(toAm(bb))+", and "+fl(worse,mk)+" needs "+fa(toAm(bw))+" or better to be worth it."+flat;
 }
 ["lg","mk","ln","pr"].forEach(id=>$(id).addEventListener("input",calc));calc();
 </script>
